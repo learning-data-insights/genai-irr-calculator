@@ -44,6 +44,7 @@
     min-height: 100vh;
     display: flex;
     flex-direction: column;
+    height: 100vh;
   }
 
   header {
@@ -68,9 +69,10 @@
   .app-body {
     display: grid;
     grid-template-columns: 340px 1fr;
+    grid-template-rows: minmax(0, 1fr);
     flex: 1;
+    min-height: 0;
     overflow: hidden;
-    height: calc(100vh - 69px - 58px);
   }
 
   .sidebar {
@@ -338,6 +340,7 @@
   ::-webkit-scrollbar-thumb { background: var(--border-bright); border-radius: 3px; }
 
   .hidden { display: none !important; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
   .app-footer {
     border-top: 1px solid var(--border);
@@ -349,6 +352,7 @@
     flex-wrap: wrap;
     flex-shrink: 0;
   }
+  .footer-text { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 16px; flex: 1 1 320px; min-width: 0; }
   .footer-credit {
     font-family: var(--mono);
     font-size: 10px;
@@ -482,6 +486,48 @@
   .unit-row.visible { display: table-row; }
   .unit-row td { font-family: var(--mono); font-size: 11px; }
   .unit-row td:first-child { padding-left: 36px !important; }
+
+  /* Branding */
+  .brand-link { display: inline-flex; align-items: center; border-radius: 6px; }
+  .brand-link:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
+  .header-logo { height: 40px; width: 40px; display: block; }
+  .footer-logo { height: 23px; width: auto; display: block; }
+  .app-footer .brand-link:focus-visible { outline-color: var(--accent); }
+
+  /* Main-screen instructions */
+  .empty-state { justify-content: flex-start; padding: 0; }
+  .howto p { max-width: none; }
+  .howto {
+    margin: auto; width: 100%; max-width: 680px; text-align: left;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 28px 32px;
+    display: flex; flex-direction: column; gap: 18px;
+  }
+  .howto h2 { font-size: 20px; font-weight: 700; color: var(--text); }
+  .howto-intro { font-size: 13px; line-height: 1.6; color: var(--text-dim); max-width: none; }
+  .howto ol { list-style: none; counter-reset: step; display: flex; flex-direction: column; gap: 14px; }
+  .howto ol li {
+    counter-increment: step; position: relative; padding-left: 38px;
+    font-size: 13px; line-height: 1.6; color: var(--text-dim);
+  }
+  .howto ol li::before {
+    content: counter(step); position: absolute; left: 0; top: 0;
+    width: 26px; height: 26px; border-radius: 50%;
+    background: var(--deep); color: #fff;
+    font-size: 12px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .howto ol li strong { color: var(--text); font-weight: 600; }
+  .howto-templates {
+    border-top: 1px solid var(--border); padding-top: 16px;
+    font-size: 13px; line-height: 1.6; color: var(--text-dim);
+  }
+  .howto-templates h3 { font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+  .howto-templates ul { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 8px; }
+  .howto a, .template-link a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; font-weight: 500; }
+  .howto a:hover, .template-link a:hover { color: var(--deep); }
+  .howto a:focus-visible, .template-link a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
+  .template-link { font-size: 11px; color: var(--text-faint); margin-top: 10px; line-height: 1.5; }
 </style>
 </head>
 <body>
@@ -492,7 +538,11 @@
     <h1>Inter-Rater Reliability Calculator</h1>
     <p>Learning Data Insights · GenAI Evidence Hub</p>
   </div>
-  <div class="header-right"></div>
+  <div class="header-right">
+    <a class="brand-link" href="https://www.learningdatainsights.com" target="_blank" rel="noopener noreferrer" aria-label="Learning Data Insights (opens in a new tab)">
+      <img class="header-logo" alt="" src="data:image/png;base64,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">
+    </a>
+  </div>
 </header>
 
 <div class="app-body">
@@ -508,6 +558,7 @@
         <div class="drop-formats">.csv · .xlsx · .xls · .tsv · .txt</div>
       </div>
       <div id="filePreview" class="preview-strip hidden" style="margin-top:10px;"></div>
+      <p class="template-link">Need a coding sheet? <a href="https://github.com/learning-data-insights/GenAI-Evidence-Hub-for-Assessment/tree/master/templates" target="_blank" rel="noopener noreferrer">Download the templates<span class="sr-only"> (opens in a new tab)</span></a>.</p>
     </div>
 
     <!-- 02 Sheet Version -->
@@ -608,9 +659,27 @@
 
   <main class="main-panel" id="mainPanel">
     <div class="empty-state" id="emptyState">
-      <div class="empty-icon">📊</div>
-      <h2>No results yet</h2>
-      <p>Upload a coding sheet, select the sheet version, configure columns, then click <strong>Calculate IRR</strong>.</p>
+      <section class="howto" aria-labelledby="howtoTitle">
+        <h2 id="howtoTitle">How to use this calculator</h2>
+        <p class="howto-intro">This tool calculates an adaptation of Krippendorff's alpha for coding sheets completed by two or more coders directly from your browser. The ℹ icon on the results screen explains the method.</p>
+        <ol>
+          <li><strong>Upload your coding sheet.</strong> Use the panel on the left to drop or choose a .csv, .xlsx, .xls, .tsv, or .txt file. Need a coding sheet? Templates are linked at the bottom of this card and under the upload box.</li>
+          <li><strong>Check the sheet version.</strong> The tool suggests Automated Scoring, Item Generation, or Formative Feedback from your column names. Change it if the suggestion is wrong. Choose <em>Other / Custom</em> for any other kind of sheet.</li>
+          <li><strong>Set the columns.</strong> The built-in versions preselect the IRR columns and expect a <em>Research Question ID</em> column and a <em>Reviewer</em> column. For Custom, choose the unit column (what is being coded), the coder column, and the columns to include. Use Select all and Clear to change the selection quickly.</li>
+          <li><strong>Filter coders (optional).</strong> Turn on the coder filter to calculate for specific coders only.</li>
+          <li><strong>Click Calculate IRR.</strong> Results appear here: an overall alpha and an alpha for each coder pair. Click a pair to see the detail behind it (papers, then research questions, for the built-in versions; units for Custom). Scores of 0.80 or higher are labeled Strong, 0.60 to 0.79 Moderate, and below 0.60 Low. Use Export CSV or Export Excel to save the results.</li>
+        </ol>
+        <div class="howto-templates">
+          <h3>Coding sheet templates</h3>
+          <p>The built-in versions are designed around the project's coding spreadsheet templates, which are available on GitHub.</p>
+          <ul>
+            <li><a href="https://github.com/learning-data-insights/GenAI-Evidence-Hub-for-Assessment/blob/master/templates/coding%20spreadsheet%20template%20(AS).xlsx" target="_blank" rel="noopener noreferrer">Automated Scoring (AS)<span class="sr-only"> (opens in a new tab)</span></a></li>
+            <li><a href="https://github.com/learning-data-insights/GenAI-Evidence-Hub-for-Assessment/blob/master/templates/coding%20spreadsheet%20template%20(AIG).xlsx" target="_blank" rel="noopener noreferrer">Item Generation (AIG)<span class="sr-only"> (opens in a new tab)</span></a></li>
+            <li><a href="https://github.com/learning-data-insights/GenAI-Evidence-Hub-for-Assessment/blob/master/templates/coding%20spreadsheet%20template%20(FF).xlsx" target="_blank" rel="noopener noreferrer">Formative Feedback (FF)<span class="sr-only"> (opens in a new tab)</span></a></li>
+            <li><a href="https://github.com/learning-data-insights/GenAI-Evidence-Hub-for-Assessment/tree/master/templates" target="_blank" rel="noopener noreferrer">All templates<span class="sr-only"> (opens in a new tab)</span></a></li>
+          </ul>
+        </div>
+      </section>
     </div>
     <div id="resultsArea" class="hidden"></div>
   </main>
@@ -2330,13 +2399,18 @@ document.addEventListener('mouseover', e => {
 </script>
 
 <footer class="app-footer">
+  <a class="brand-link" href="https://www.learningdatainsights.com" target="_blank" rel="noopener noreferrer">
+    <img class="footer-logo" alt="Learning Data Insights (opens in a new tab)" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii0xLjAgLTEuMCAyNDMuMjQ4IDQzLjY1NCIgd2lkdGg9Ijk3My4wIiBoZWlnaHQ9IjE3NC42IiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IkxlYXJuaW5nIERhdGEgSW5zaWdodHMiPjx0aXRsZT5MZWFybmluZyBEYXRhIEluc2lnaHRzPC90aXRsZT48Y2lyY2xlIGN4PSIyMC44MjciIGN5PSIyMC44MjciIHI9IjIwLjgyNyIgZmlsbD0iIzI3NUQ4MyIvPjxnIGZpbGw9IiNmZmYiPjxyZWN0IHg9IjExLjIwMyIgeT0iMTIuMDU2IiB3aWR0aD0iMS45NjYiIGhlaWdodD0iMTcuNTQxIiByeD0iMC45ODMiLz48cmVjdCB4PSIzNC4yODAiIHk9IjEyLjA1NiIgd2lkdGg9IjEuOTE1IiBoZWlnaHQ9IjE3LjU0MSIgcng9IjAuOTU3Ii8+PHJlY3QgeD0iMTkuODQ0IiB5PSIxMi45ODgiIHdpZHRoPSIxLjkxNSIgaGVpZ2h0PSIxNS42NzgiIHJ4PSIwLjk1NyIvPjxyZWN0IHg9IjE0LjEwMCIgeT0iMTQuOTAyIiB3aWR0aD0iMS45MTUiIGhlaWdodD0iMTEuOTAxIiByeD0iMC45NTciLz48cmVjdCB4PSIzMS4zODMiIHk9IjE0Ljk1NCIgd2lkdGg9IjEuOTE1IiBoZWlnaHQ9IjExLjc0NiIgcng9IjAuOTU3Ii8+PHJlY3QgeD0iMjIuNzQyIiB5PSIxNS45MzciIHdpZHRoPSIxLjkxNSIgaGVpZ2h0PSI5Ljc4MCIgcng9IjAuOTU3Ii8+PHJlY3QgeD0iOC4zNTciIHk9IjE2LjkyMCIgd2lkdGg9IjEuOTE1IiBoZWlnaHQ9IjcuODEzIiByeD0iMC45NTciLz48cmVjdCB4PSIyNS42MzkiIHk9IjE3LjkwMyIgd2lkdGg9IjEuOTE1IiBoZWlnaHQ9IjUuODQ3IiByeD0iMC45NTciLz48cmVjdCB4PSIxNi45OTgiIHk9IjE4LjgzNSIgd2lkdGg9IjEuOTE1IiBoZWlnaHQ9IjMuOTg0IiByeD0iMC45NTciLz48cmVjdCB4PSIyOC40ODUiIHk9IjE4LjgzNSIgd2lkdGg9IjEuOTE1IiBoZWlnaHQ9IjMuOTg0IiByeD0iMC45NTciLz48cmVjdCB4PSI1LjQ1OSIgeT0iMTguOTkwIiB3aWR0aD0iMS45MTUiIGhlaWdodD0iMy42NzQiIHJ4PSIwLjk1NyIvPjwvZz48cGF0aCBmaWxsPSIjMjc1RDgzIiBkPSJNNjEuOTUyIDEzLjc1NFYxNy42NTRINDkuNjU0VjE3LjQ0NlE0OS42NTQgMTYuMzggNTAuNTY0IDE2LjMwMkw1MS42MyAxNi4yNVYxLjQzTDQ5Ljc1OCAxLjI3NFE0OS42MjggLTAuMDUyIDUwLjU5IC0wLjA1Mkg1Ni4xMjhWMC4xODJRNTYuMTI4IDAuOTM2IDU1LjcxMiAxLjE3UTU1LjUwNCAxLjI3NCA1NS4yMTggMS4zTDUzLjkxOCAxLjM3OEg1My44OTJWMTYuMTk4TDYwLjM0IDE2LjA0Mkw2MC42NTIgMTIuOTc0UTYxLjk1MiAxMi44NDQgNjEuOTUyIDEzLjc1NFogTTc3LjM0NCAxMy45MVYxNy42NTRINjQuOTE2VjE3LjQ0NlE2NC45MTYgMTYuMzggNjUuODI2IDE2LjMwMkw2Ni44OTIgMTYuMjVWMS40NTZMNjQuOTk0IDEuMjc0UTY0Ljg2NCAtMCA2NS44NzggLTBINzYuOTU0VjMuNzQ0UTc2Ljk1NCA0LjY1NCA3NS42NTQgNC41MjRMNzUuNDIgMS41MzRMNjkuMTU0IDEuNDNWOC4yNDJMNzQuMDY4IDcuODI2UTc0LjI3NiA4LjgxNCA3NC4wNjggOS45MDZMNjkuMTU0IDkuNjQ2VjE2LjE5OEw3NS44MSAxNi4wMTZMNzYuMDQ0IDEzLjEzUTc3LjM0NCAxMyA3Ny4zNDQgMTMuOTFaIE05NC43MTIgMTcuNjU0SDg5LjQwOFYxNy40NDZRODkuNDA4IDE2LjM4IDkwLjMxOCAxNi4zMDJMOTEuMzg0IDE2LjI1TDkwLjExIDExLjc3OEg4NC44MzJMODMuNTMyIDE2LjE5OEw4NS41NiAxNi4zNTRRODUuNjkgMTcuNjU0IDg0LjcwMiAxNy42NTRINzkuOTQ0VjE3LjQ0NlE3OS45NDQgMTYuMzggODAuODU0IDE2LjMwMkw4MS44NjggMTYuMjVMODYuODg2IC0wLjAyNlE4Ny44NzQgLTAuMTMgODguODYyIC0wLjAyNkw5My44MjggMTYuMTk4TDk1LjU3IDE2LjM1NFE5NS43IDE3LjY1NCA5NC43MTIgMTcuNjU0Wk04NS4yNDggMTAuMzQ4SDg5LjcyTDg3LjUxIDIuNjc4WiBNOTkuMTMyIC0wLjA1MkgxMDQuOTA0UTExMC44MDYgLTAuMDUyIDExMC44MDYgNC4zNjhRMTEwLjgwNiA2LjQ0OCAxMDkuNTE5IDcuNzQ4UTEwOC4yMzIgOS4wNDggMTA2LjAyMiA5LjQzOFExMDcuNTgyIDEyLjY2MiAxMDkuMzI0IDE0LjQ2OVExMTEuMDY2IDE2LjI3NiAxMTIuNDE4IDE2LjI3NlExMTIuMzY2IDE3LjA1NiAxMTEuODk4IDE3LjU1UTExMS40MyAxOC4wNDQgMTEwLjcwMiAxOC4wNDRRMTA5LjA5IDE4LjA0NCAxMDcuMTUzIDE1LjM0UTEwNS4yMTYgMTIuNjM2IDEwNC4xMjQgOS41OTRIMTA0LjA5OFExMDMuMDg0IDkuNTk0IDEwMi41MzggOS41NDJWMTYuMTk4TDEwNC41NjYgMTYuMzU0UTEwNC42OTYgMTcuNjU0IDEwMy43MzQgMTcuNjU0SDk4LjI3NFYxNy40NDZROTguMjc0IDE2LjM4IDk5LjE4NCAxNi4zMDJMMTAwLjI1IDE2LjI1VjEuNDA0TDk4LjM1MiAxLjI0OFE5OC4zIC0wLjA1MiA5OS4xMzIgLTAuMDUyWk0xMDIuNTM4IDEuM1Y4LjI0MlExMDMuNDIyIDguMjk0IDEwMy43ODYgOC4yOTRRMTA2LjA3NCA4LjI5NCAxMDcuMjU3IDcuMzQ1UTEwOC40NCA2LjM5NiAxMDguNDQgNC41MjRRMTA4LjQ0IDIuNjUyIDEwNy4yOTYgMS45MTFRMTA2LjE1MiAxLjE3IDEwNC4xNSAxLjI0OEwxMDIuNTY0IDEuM1ogTTEyNi42MTQgLTBIMTMxLjIxNlYwLjIzNFExMzEuMjE2IDEuMjQ4IDEzMC4zMDYgMS4zMjZMMTI5LjIxNCAxLjQwNFYxNy4zNDJRMTI4LjU5IDE3LjY1NCAxMjcuNjggMTcuNjU0TDExOC41MjggMy42OTJWMTYuMTk4TDEyMC40MjYgMTYuMzU0UTEyMC41NTYgMTcuNjU0IDExOS41NjggMTcuNjU0SDExNC45NjZWMTcuNDQ2UTExNC45NjYgMTYuMzggMTE1Ljg3NiAxNi4zMDJMMTE2Ljk0MiAxNi4yNVYxLjQ1NkwxMTUuMDQ0IDEuM1ExMTQuOTE0IC0wIDExNS45MDIgLTBIMTE4Ljg0TDEyNy42NTQgMTMuNDQyVjEuNDU2TDEyNS43NTYgMS4zUTEyNS42MjYgLTAgMTI2LjYxNCAtMFogTTEzOS40MzIgMTcuNjU0SDEzNC4xMjhWMTcuNDQ2UTEzNC4xMjggMTYuMzggMTM1LjAzOCAxNi4zMDJMMTM2LjEwNCAxNi4yNVYxLjQ1NkwxMzQuMjA2IDEuM1ExMzQuMDc2IC0wIDEzNS4wNjQgLTBIMTQwLjM2OFYwLjIzNFExNDAuMzY4IDEuMjQ4IDEzOS40NTggMS4zMjZMMTM4LjM5MiAxLjQwNEgxMzguMzY2VjE2LjE5OEgxMzguMzkyTDE0MC4yOSAxNi4zNTRRMTQwLjQyIDE3LjY1NCAxMzkuNDMyIDE3LjY1NFogTTE1NS40NDggLTBIMTYwLjA1VjAuMjM0UTE2MC4wNSAxLjI0OCAxNTkuMTQgMS4zMjZMMTU4LjA0OCAxLjQwNFYxNy4zNDJRMTU3LjQyNCAxNy42NTQgMTU2LjUxNCAxNy42NTRMMTQ3LjM2MiAzLjY5MlYxNi4xOThMMTQ5LjI2IDE2LjM1NFExNDkuMzkgMTcuNjU0IDE0OC40MDIgMTcuNjU0SDE0My44VjE3LjQ0NlExNDMuOCAxNi4zOCAxNDQuNzEgMTYuMzAyTDE0NS43NzYgMTYuMjVWMS40NTZMMTQzLjg3OCAxLjNRMTQzLjc0OCAtMCAxNDQuNzM2IC0wSDE0Ny42NzRMMTU2LjQ4OCAxMy40NDJWMS40NTZMMTU0LjU5IDEuM1ExNTQuNDYgLTAgMTU1LjQ0OCAtMFogTTE3Mi4yNyA5LjYySDE3OC4yMjRRMTc4LjIyNCA5LjYyIDE3OC4yMjQgOS44MDJRMTc4LjIyNCAxMC44NjggMTc3LjMxNCAxMC45NzJMMTc2LjYxMiAxMS4wNUgxNzYuNTZWMTUuNjUyUTE3NS43NTQgMTYuNzE4IDE3My45ODYgMTcuMzgxUTE3Mi4yMTggMTguMDQ0IDE3MC4yNjggMTguMDQ0UTE2Ni43NTggMTguMDQ0IDE2NC44NDcgMTUuNzU2UTE2Mi45MzYgMTMuNDY4IDE2Mi44NzEgOS4xOTFRMTYyLjgwNiA0LjkxNCAxNjQuOTY0IDIuMjM2UTE2Ny4xMjIgLTAuNDQyIDE3MS4xNTIgLTAuNDQyUTE3My44ODIgLTAuNDQyIDE3NS4yNzMgMC41NDZRMTc2LjY2NCAxLjUzNCAxNzYuNjY0IDIuOTEyUTE3Ni42NjQgMy42NjYgMTc2LjE4MyA0LjE2UTE3NS43MDIgNC42NTQgMTc0Ljc0IDQuNjU0UTE3NC43NCAyLjgwOCAxNzMuNzc4IDEuOTM3UTE3Mi44MTYgMS4wNjYgMTcwLjgxNCAxLjA2NlExNjguMDMyIDEuMDY2IDE2Ni42NTQgMy4xNzJRMTY1LjI3NiA1LjI3OCAxNjUuMjc2IDguODkyUTE2NS4yNzYgMTYuMzU0IDE3MC44NjYgMTYuMzU0UTE3My4yODQgMTYuMzU0IDE3NC41ODQgMTUuMTg0VjExLjEwMkwxNzEuNDM4IDEwLjk0NlExNzEuMzA4IDkuNjIgMTcyLjI3IDkuNjJaIE01MC42NjggMjMuOTQ4SDU2LjMxUTYwLjkxMiAyMy45NDggNjMuMDgzIDI2LjEwNlE2NS4yNTQgMjguMjY0IDY1LjI1NCAzMi42NThRNjUuMjU0IDM3LjA1MiA2Mi45NjYgMzkuMzUzUTYwLjY3OCA0MS42NTQgNTYuMzYyIDQxLjY1NEg0OS42OFE0OS42MDIgNDAuMzggNTAuNDg2IDQwLjMyOEw1MS42MDQgNDAuMjI0VjI1LjQzTDQ5LjczMiAyNS4yNzRRNDkuNjggMjMuOTQ4IDUwLjY2OCAyMy45NDhaTTU1LjI3IDI1LjM1MiA1My45MTggMjUuNDA0SDUzLjg5MlY0MC4xOThMNTUuNzEyIDQwLjI1UTU5LjI3NCA0MC4zNTQgNjEuMDY4IDM4LjUzNFE2Mi44NjIgMzYuNzE0IDYyLjg2MiAzMi43MzZRNjIuODYyIDI4Ljc1OCA2MS4wMDMgMjYuOTlRNTkuMTQ0IDI1LjIyMiA1NS4yNyAyNS4zNTJaIE04MS45MiA0MS42NTRINzYuNjE2VjQxLjQ0NlE3Ni42MTYgNDAuMzggNzcuNTI2IDQwLjMwMkw3OC41OTIgNDAuMjVMNzcuMzE4IDM1Ljc3OEg3Mi4wNEw3MC43NCA0MC4xOThMNzIuNzY4IDQwLjM1NFE3Mi44OTggNDEuNjU0IDcxLjkxIDQxLjY1NEg2Ny4xNTJWNDEuNDQ2UTY3LjE1MiA0MC4zOCA2OC4wNjIgNDAuMzAyTDY5LjA3NiA0MC4yNUw3NC4wOTQgMjMuOTc0UTc1LjA4MiAyMy44NyA3Ni4wNyAyMy45NzRMODEuMDM2IDQwLjE5OEw4Mi43NzggNDAuMzU0UTgyLjkwOCA0MS42NTQgODEuOTIgNDEuNjU0Wk03Mi40NTYgMzQuMzQ4SDc2LjkyOEw3NC43MTggMjYuNjc4WiBNODQuMjg2IDI0SDk5LjE1OFYyNy4yNzZROTkuMTU4IDI4LjE4NiA5Ny44NTggMjguMTA4TDk3LjY3NiAyNS41MDhIOTIuODkyVjQwLjE5OEw5NC44OTQgNDAuMzU0UTk1LjAyNCA0MS42NTQgOTQuMDYyIDQxLjY1NEg4OC41MjRWNDEuNDQ2UTg4LjUyNCA0MC4zOCA4OS40MzQgNDAuMzAyTDkwLjYwNCA0MC4yNVYyNS41MDhIODUuNzk0TDg1LjU4NiAyOC4xMDhRODQuMjg2IDI4LjE4NiA4NC4yODYgMjcuMjc2WiBNMTE1LjM4MiA0MS42NTRIMTEwLjA3OFY0MS40NDZRMTEwLjA3OCA0MC4zOCAxMTAuOTg4IDQwLjMwMkwxMTIuMDU0IDQwLjI1TDExMC43OCAzNS43NzhIMTA1LjUwMkwxMDQuMjAyIDQwLjE5OEwxMDYuMjMgNDAuMzU0UTEwNi4zNiA0MS42NTQgMTA1LjM3MiA0MS42NTRIMTAwLjYxNFY0MS40NDZRMTAwLjYxNCA0MC4zOCAxMDEuNTI0IDQwLjMwMkwxMDIuNTM4IDQwLjI1TDEwNy41NTYgMjMuOTc0UTEwOC41NDQgMjMuODcgMTA5LjUzMiAyMy45NzRMMTE0LjQ5OCA0MC4xOThMMTE2LjI0IDQwLjM1NFExMTYuMzcgNDEuNjU0IDExNS4zODIgNDEuNjU0Wk0xMDUuOTE4IDM0LjM0OEgxMTAuMzlMMTA4LjE4IDI2LjY3OFogTTEzMS4yMTYgNDEuNjU0SDEyNS45MTJWNDEuNDQ2UTEyNS45MTIgNDAuMzggMTI2LjgyMiA0MC4zMDJMMTI3Ljg4OCA0MC4yNVYyNS40NTZMMTI1Ljk5IDI1LjNRMTI1Ljg2IDI0IDEyNi44NDggMjRIMTMyLjE1MlYyNC4yMzRRMTMyLjE1MiAyNS4yNDggMTMxLjI0MiAyNS4zMjZMMTMwLjE3NiAyNS40MDRIMTMwLjE1VjQwLjE5OEgxMzAuMTc2TDEzMi4wNzQgNDAuMzU0UTEzMi4yMDQgNDEuNjU0IDEzMS4yMTYgNDEuNjU0WiBNMTQ2LjU4MiAyNEgxNTEuMTg0VjI0LjIzNFExNTEuMTg0IDI1LjI0OCAxNTAuMjc0IDI1LjMyNkwxNDkuMTgyIDI1LjQwNFY0MS4zNDJRMTQ4LjU1OCA0MS42NTQgMTQ3LjY0OCA0MS42NTRMMTM4LjQ5NiAyNy42OTJWNDAuMTk4TDE0MC4zOTQgNDAuMzU0UTE0MC41MjQgNDEuNjU0IDEzOS41MzYgNDEuNjU0SDEzNC45MzRWNDEuNDQ2UTEzNC45MzQgNDAuMzggMTM1Ljg0NCA0MC4zMDJMMTM2LjkxIDQwLjI1VjI1LjQ1NkwxMzUuMDEyIDI1LjNRMTM0Ljg4MiAyNCAxMzUuODcgMjRIMTM4LjgwOEwxNDcuNjIyIDM3LjQ0MlYyNS40NTZMMTQ1LjcyNCAyNS4zUTE0NS41OTQgMjQgMTQ2LjU4MiAyNFogTTE2My4yMjIgMjQuNzU0UTE2NC4wMjggMjUuNDU2IDE2NC4wMjggMjYuNDU3UTE2NC4wMjggMjcuNDU4IDE2My40OTUgMjcuOVExNjIuOTYyIDI4LjM0MiAxNjIuMTgyIDI4LjI5UTE2Mi4xODIgMjUuMTk2IDE1OS4wODggMjUuMTk2UTE1Ny42NTggMjUuMTk2IDE1Ni43MzUgMjUuODU5UTE1NS44MTIgMjYuNTIyIDE1NS44MTIgMjcuNTQ5UTE1NS44MTIgMjguNTc2IDE1Ni40MjMgMjkuMjY1UTE1Ny4wMzQgMjkuOTU0IDE1Ny43NzUgMzAuMzQ0UTE1OC41MTYgMzAuNzM0IDE1OS4yNDQgMzEuMDQ2UTE2Mi41NzIgMzIuNDI0IDE2My43MTYgMzMuNDUxUTE2NC44NiAzNC40NzggMTY0Ljg2IDM2LjI5OFExNjQuODYgMzguNzE2IDE2My4wNzkgNDAuMzhRMTYxLjI5OCA0Mi4wNDQgMTU4LjM2IDQyLjA0NFExNTYuMjU0IDQyLjA0NCAxNTQuNjQyIDQxLjE5OVExNTMuMDMgNDAuMzU0IDE1My4wMyAzOC44OThRMTUzLjAzIDM4LjE0NCAxNTMuNTExIDM3LjY1UTE1My45OTIgMzcuMTU2IDE1NC45MDIgMzcuMTU2UTE1NS4zMTggNDAuNDU4IDE1OC43NzYgNDAuNDU4UTE2MC41OTYgNDAuNDU4IDE2MS43MDEgMzkuNTM1UTE2Mi44MDYgMzguNjEyIDE2Mi44MDYgMzcuMTA0UTE2Mi44MDYgMzUuODMgMTYxLjk0OCAzNS4xMDJRMTYxLjU1OCAzNC43OSAxNjEuMzg5IDM0LjY0N1ExNjEuMjIgMzQuNTA0IDE2MC42MjIgMzQuMjA1UTE2MC4wMjQgMzMuOTA2IDE1OS44MjkgMzMuODI4UTE1OS42MzQgMzMuNzUgMTU4LjYwNyAzMy4yOTVRMTU3LjU4IDMyLjg0IDE1Ni45MDQgMzIuNDg5UTE1Ni4yMjggMzIuMTM4IDE1NS4zNyAzMS41MTRRMTUzLjc1OCAzMC4zNDQgMTUzLjc1OCAyOC4yMzhRMTUzLjc1OCAyNi4xMzIgMTU1LjM4MyAyNC44ODRRMTU3LjAwOCAyMy42MzYgMTU5LjM3NCAyMy42MVExNjEuODQ0IDIzLjU1OCAxNjMuMjIyIDI0Ljc1NFogTTE3Mi41ODIgNDEuNjU0SDE2Ny4yNzhWNDEuNDQ2UTE2Ny4yNzggNDAuMzggMTY4LjE4OCA0MC4zMDJMMTY5LjI1NCA0MC4yNVYyNS40NTZMMTY3LjM1NiAyNS4zUTE2Ny4yMjYgMjQgMTY4LjIxNCAyNEgxNzMuNTE4VjI0LjIzNFExNzMuNTE4IDI1LjI0OCAxNzIuNjA4IDI1LjMyNkwxNzEuNTQyIDI1LjQwNEgxNzEuNTE2VjQwLjE5OEgxNzEuNTQyTDE3My40NCA0MC4zNTRRMTczLjU3IDQxLjY1NCAxNzIuNTgyIDQxLjY1NFogTTE4NS42MDggMzMuNjJIMTkxLjU2MlExOTEuNTYyIDMzLjYyIDE5MS41NjIgMzMuODAyUTE5MS41NjIgMzQuODY4IDE5MC42NTIgMzQuOTcyTDE4OS45NSAzNS4wNUgxODkuODk4VjM5LjY1MlExODkuMDkyIDQwLjcxOCAxODcuMzI0IDQxLjM4MVExODUuNTU2IDQyLjA0NCAxODMuNjA2IDQyLjA0NFExODAuMDk2IDQyLjA0NCAxNzguMTg1IDM5Ljc1NlExNzYuMjc0IDM3LjQ2OCAxNzYuMjA5IDMzLjE5MVExNzYuMTQ0IDI4LjkxNCAxNzguMzAyIDI2LjIzNlExODAuNDYgMjMuNTU4IDE4NC40OSAyMy41NThRMTg3LjIyIDIzLjU1OCAxODguNjExIDI0LjU0NlExOTAuMDAyIDI1LjUzNCAxOTAuMDAyIDI2LjkxMlExOTAuMDAyIDI3LjY2NiAxODkuNTIxIDI4LjE2UTE4OS4wNCAyOC42NTQgMTg4LjA3OCAyOC42NTRRMTg4LjA3OCAyNi44MDggMTg3LjExNiAyNS45MzdRMTg2LjE1NCAyNS4wNjYgMTg0LjE1MiAyNS4wNjZRMTgxLjM3IDI1LjA2NiAxNzkuOTkyIDI3LjE3MlExNzguNjE0IDI5LjI3OCAxNzguNjE0IDMyLjg5MlExNzguNjE0IDQwLjM1NCAxODQuMjA0IDQwLjM1NFExODYuNjIyIDQwLjM1NCAxODcuOTIyIDM5LjE4NFYzNS4xMDJMMTg0Ljc3NiAzNC45NDZRMTg0LjY0NiAzMy42MiAxODUuNjA4IDMzLjYyWiBNMjA5LjU1NCA0MS42NTRIMjA0LjI3NlY0MS40NDZRMjA0LjI3NiA0MC4zOCAyMDUuMTg2IDQwLjMwMkwyMDYuMjUyIDQwLjI1VjMzLjU2OEgxOTcuOTMyVjQwLjE5OEwxOTkuODU2IDQwLjM1NFExOTkuOTg2IDQxLjY1NCAxOTguOTk4IDQxLjY1NEgxOTMuNjk0VjQxLjQ0NlExOTMuNjk0IDQwLjM4IDE5NC42MDQgNDAuMzAyTDE5NS42NyA0MC4yNVYyNS40NTZMMTkzLjc3MiAyNS4zUTE5My42NDIgMjQgMTk0LjYzIDI0SDE5OS45MzRWMjQuMjM0UTE5OS45MzQgMjUuMjQ4IDE5OS4wMjQgMjUuMzI2TDE5Ny45NTggMjUuNDA0VjMyLjEzOEgyMDYuMjUyVjI1LjQ1NkwyMDQuMzggMjUuM1EyMDQuMjUgMjQgMjA1LjIxMiAyNEgyMTAuNDlWMjQuMjM0UTIxMC40OSAyNS4yNDggMjA5LjU4IDI1LjMyNkwyMDguNTQgMjUuNDA0VjQwLjE5OEwyMTAuNDEyIDQwLjM1NFEyMTAuNTQyIDQxLjY1NCAyMDkuNTU0IDQxLjY1NFogTTIxMi43MjYgMjRIMjI3LjU5OFYyNy4yNzZRMjI3LjU5OCAyOC4xODYgMjI2LjI5OCAyOC4xMDhMMjI2LjExNiAyNS41MDhIMjIxLjMzMlY0MC4xOThMMjIzLjMzNCA0MC4zNTRRMjIzLjQ2NCA0MS42NTQgMjIyLjUwMiA0MS42NTRIMjE2Ljk2NFY0MS40NDZRMjE2Ljk2NCA0MC4zOCAyMTcuODc0IDQwLjMwMkwyMTkuMDQ0IDQwLjI1VjI1LjUwOEgyMTQuMjM0TDIxNC4wMjYgMjguMTA4UTIxMi43MjYgMjguMTg2IDIxMi43MjYgMjcuMjc2WiBNMjM5LjYxIDI0Ljc1NFEyNDAuNDE2IDI1LjQ1NiAyNDAuNDE2IDI2LjQ1N1EyNDAuNDE2IDI3LjQ1OCAyMzkuODgzIDI3LjlRMjM5LjM1IDI4LjM0MiAyMzguNTcgMjguMjlRMjM4LjU3IDI1LjE5NiAyMzUuNDc2IDI1LjE5NlEyMzQuMDQ2IDI1LjE5NiAyMzMuMTIzIDI1Ljg1OVEyMzIuMiAyNi41MjIgMjMyLjIgMjcuNTQ5UTIzMi4yIDI4LjU3NiAyMzIuODExIDI5LjI2NVEyMzMuNDIyIDI5Ljk1NCAyMzQuMTYzIDMwLjM0NFEyMzQuOTA0IDMwLjczNCAyMzUuNjMyIDMxLjA0NlEyMzguOTYgMzIuNDI0IDI0MC4xMDQgMzMuNDUxUTI0MS4yNDggMzQuNDc4IDI0MS4yNDggMzYuMjk4UTI0MS4yNDggMzguNzE2IDIzOS40NjcgNDAuMzhRMjM3LjY4NiA0Mi4wNDQgMjM0Ljc0OCA0Mi4wNDRRMjMyLjY0MiA0Mi4wNDQgMjMxLjAzIDQxLjE5OVEyMjkuNDE4IDQwLjM1NCAyMjkuNDE4IDM4Ljg5OFEyMjkuNDE4IDM4LjE0NCAyMjkuODk5IDM3LjY1UTIzMC4zOCAzNy4xNTYgMjMxLjI5IDM3LjE1NlEyMzEuNzA2IDQwLjQ1OCAyMzUuMTY0IDQwLjQ1OFEyMzYuOTg0IDQwLjQ1OCAyMzguMDg5IDM5LjUzNVEyMzkuMTk0IDM4LjYxMiAyMzkuMTk0IDM3LjEwNFEyMzkuMTk0IDM1LjgzIDIzOC4zMzYgMzUuMTAyUTIzNy45NDYgMzQuNzkgMjM3Ljc3NyAzNC42NDdRMjM3LjYwOCAzNC41MDQgMjM3LjAxIDM0LjIwNVEyMzYuNDEyIDMzLjkwNiAyMzYuMjE3IDMzLjgyOFEyMzYuMDIyIDMzLjc1IDIzNC45OTUgMzMuMjk1UTIzMy45NjggMzIuODQgMjMzLjI5MiAzMi40ODlRMjMyLjYxNiAzMi4xMzggMjMxLjc1OCAzMS41MTRRMjMwLjE0NiAzMC4zNDQgMjMwLjE0NiAyOC4yMzhRMjMwLjE0NiAyNi4xMzIgMjMxLjc3MSAyNC44ODRRMjMzLjM5NiAyMy42MzYgMjM1Ljc2MiAyMy42MVEyMzguMjMyIDIzLjU1OCAyMzkuNjEgMjQuNzU0WiIvPjwvc3ZnPg==">
+  </a>
+  <div class="footer-divider"></div>
+  <div class="footer-text">
   <div class="footer-credit">
     <strong>Created by Melanie Kurimchak</strong> in collaboration with Claude Sonnet 5 (Anthropic).<br>
     Melanie conceived the tool, defined all requirements, tested functionality, and directed development through iterative feedback.
   </div>
-  <div class="footer-divider"></div>
   <div class="footer-experimental">
     ⚗ Experimental · This tool is provided for exploratory use. Results should be verified against established IRR software for publication or formal reporting purposes.
+  </div>
   </div>
 </footer>
 

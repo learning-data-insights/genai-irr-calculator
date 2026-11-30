@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-11-30 — LDI branding, on-screen instructions, and coding sheet template links
+
+This release adds Learning Data Insights branding, replaces the empty-state message with instructions for using the tool, and links to the coding sheet templates. No calculation, parsing, or export logic changed, and the script is untouched.
+
+### Added
+- **LDI branding.** The white LDI circle sits at the right of the header, and the full Learning Data Insights mark sits at the left of the footer. Both link to https://www.learningdatainsights.com and open in a new tab. The footer mark is vector artwork (Karma Medium at 26 pt, 24 pt line spacing, tracking 50 for "Learning" and 25 for "Data Insights", color #275D83, text converted to outlines) embedded in the file, so it stays sharp at any size and the tool is still a single file.
+- **Instructions on the main screen.** The "No results yet" message is replaced by a "How to use this calculator" card with five steps (upload, check the sheet version, set the columns, filter coders, calculate), the score band cutoffs, and a pointer to the ℹ methodology note on the results screen. The card shows until results are calculated.
+- **Links to the coding sheet templates.** The instructions card links to the Automated Scoring, Item Generation, and Formative Feedback templates and to the templates folder in the GenAI Evidence Hub repository. A shorter link to the folder sits under the upload box and stays visible after results appear.
+
+### Changed
+- **The page layout no longer depends on fixed header and footer heights.** The area between the header and footer previously used a hard-coded height, so adding the logos would have clipped it. It now fills the remaining space, and the footer text wraps beside the logo on narrow windows.
+- **README revised** to match the white paper: it now describes the tool as an adaptation of Krippendorff's alpha that does not correct for chance, lists the external resources the page loads, documents the row-skipping rules and the identity columns used for metric realignment by domain, notes that Other / Custom has been tested only on synthetic data, and adds license and feedback information. Redundant passages were merged.
+
 ## 2026-11-10 — Visual identity matched to triageQ, light theme, and color-independent score bands
 
 This release restyles the tool to coordinate with triageQ, the companion screening tool for the same project, and addresses a review comment that the contrast was hard to read and that the red/green score colors were hard to tell apart. No calculation, parsing, or export logic changed. In the script, the only difference is one inline border color on the drill-down hint.
