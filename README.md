@@ -8,7 +8,7 @@ Hosted version: https://learning-data-insights.github.io/genai-irr-calculator/
 
 Open `index.html` in any browser, or use the hosted version. The main screen lists the steps. Upload a coding sheet (`.csv`, `.xlsx`, `.xls`, `.tsv`, or `.txt`), confirm the auto-detected sheet version (or choose **Other / Custom** for a sheet that is not one of the built-in domains), choose which columns to include, and click **Calculate IRR**.
 
-Coding sheet templates for the three domains are in the [GenAI Evidence Hub repository](https://github.com/learning-data-insights/GenAI-Evidence-Hub-for-Assessment/tree/master/templates).
+Coding sheet templates for the three domains are in the [GenAI Evidence Hub repository](https://github.com/learning-data-insights/GenAI-Evidence-Hub-for-Assessment/tree/master/docs).
 
 The page loads SheetJS from the cdnjs content delivery network to read uploaded files and export Excel results, so it needs an internet connection unless you substitute a local copy of the library. It also loads the Inter typeface from Google Fonts, which affects appearance only. Neither request receives your data.
 
